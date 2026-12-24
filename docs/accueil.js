@@ -177,10 +177,17 @@ $("#bpmoins").onclick = () => {
 
 /* ---- barre d'applications (modifiable) ---- */
 function barre() {
-  const b = $("#barre"); b.replaceChildren();
+  const b = $("#barre"); b.replaceChildren(); b.hidden = !R.barre; // masquée sauf choix contraire dans les réglages
   (R.apps || APPS).filter(x => x.on !== false && x.lien).forEach(x => { const a = el("a"), i = el("i", null, (x.nom || "?")[0].toUpperCase()); a.href = x.lien; i.style.background = x.couleur || "#475569"; a.append(i, el("b", null, x.nom)); b.append(a); });
 }
-$("#bnom").onclick = () => { reglages(); $("#reg").showModal(); };
+/* ---- plein écran : iPadOS ne l'accorde qu'après un toucher, et le quitte au rechargement ; repris au toucher suivant ---- */
+const plein = () => document.fullscreenElement || document.webkitFullscreenElement;
+document.addEventListener("click", e => {
+  if (R.plein === false || edit || plein() || document.querySelector("dialog[open]") || e.target.closest("a[href],.cam,#bnom")) return;
+  const h = document.documentElement, f = h.requestFullscreen || h.webkitRequestFullscreen; if (f) try { const p = f.call(h); if (p) p.catch(() => {}); } catch (x) {}
+});
+function quitterPlein() { const f = document.exitFullscreen || document.webkitExitFullscreen; if (plein() && f) { const p = f.call(document); if (p) p.catch(() => {}); } }
+$("#bnom").onclick = () => { quitterPlein(); /* le clavier d'iPadOS gêne en plein écran */ reglages(); $("#reg").showModal(); };
 
 /* ---- couleur d'accent : choisie à la main, ou tirée du ciel (nuit, aube/crépuscule, jour, pluie) ---- */
 function accent() {
@@ -199,6 +206,8 @@ reglages = function () {
   [["Ciel", null], ["Bleu", "#7dd3fc"], ["Vert", "#86efac"], ["Rose", "#f9a8d4"], ["Ambre", "#fcd34d"], ["Violet", "#c4b5fd"]].forEach(([n, v]) => { const b = el("button", null, n); b.style.outline = (R.accent || null) === v ? "2px solid #fff" : "none"; b.onclick = () => { R.accent = v; if (!v) delete R.accent; sauver(); accent(); reglages(); }; r2.append(b); }); s.append(r2);
   const ho = R.horloge || (R.horloge = {}), r4 = el("div", "rang"); r4.append(el("span", null, "Horloge"));
   [["12 h", "h12"], ["Gras", "gras"], ["Date", "date"]].forEach(([n, k]) => { const b = el("button", null, n + " : " + ((k === "date" ? ho.date !== false : ho[k]) ? "oui" : "non")); b.onclick = () => { ho[k] = k === "date" ? ho.date === false : !ho[k]; sauver(); monterTout(); reglages(); }; r4.append(b); }); s.append(r4);
+  const r5 = el("div", "rang"); r5.append(el("span", null, "Écran"));
+  [["Plein écran", () => R.plein !== false, v => { R.plein = v; }], ["Barre du bas", () => !!R.barre, v => { R.barre = v; barre(); monterTout(); }]].forEach(([n, lire, mettre]) => { const b = el("button", null, n + " : " + (lire() ? "oui" : "non")); b.onclick = () => { mettre(!lire()); sauver(); reglages(); }; r5.append(b); }); s.append(r5);
   const r3 = el("div", "rang"), be = el("button", null, "Modifier les widgets"), br = el("button", null, "Page 1 d'origine");
   be.onclick = () => { d.close(); edition(true); }; br.onclick = () => { R[SL()] = defaut(MODE).concat(LW().filter(w => w.p)).map((w, i) => Object.assign({}, w, {id: i + 1})); sauver(); monterTout(); }; r3.append(be, br); s.append(r3, el("h3", null, "Barre d'applications"));
   const L = R.apps || APPS; if (!R.apps) R.apps = L.map(x => Object.assign({}, x));

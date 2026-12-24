@@ -79,6 +79,7 @@ body.edit #edit{display:flex}
 .pg:has(.tire){z-index:3}
 .pvide{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:18px 28px;font-size:20px}.pg.vide .pvide{display:block}
 #points{position:relative;height:0;z-index:2;display:flex;justify-content:center;gap:10px}#points i{width:8px;height:8px;margin-top:-2px;border-radius:50%;background:rgba(255,255,255,.4);transition:background .2s}#points i.on{background:#fff}
+#barre[hidden]{display:none}#points:has(+#barre[hidden]){height:28px;align-items:center}
 #accueil a{-webkit-user-drag:none}
 .w{position:absolute;padding:6px;transition:left .2s,top .2s,width .2s,height .2s}
 .w.tire{transition:none;z-index:3}
