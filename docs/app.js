@@ -229,11 +229,35 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
 const APPS = [{nom: "Gmail", lien: "googlegmail://", couleur: "#c5221f"}, {nom: "Outlook", lien: "ms-outlook://", couleur: "#0f6cbd"}, {nom: "TimeTree", lien: "timetree://", couleur: "#2e7d32"}, {nom: "Starlink", lien: "com.starlink.mobile://", couleur: "#374151"}, {nom: "Deco", lien: "decotoolbox://", couleur: "#0e7490"}];
 R.portail = R.portail || {lien: "G2CallApp://"};
 const panneau = (titre, remplir) => { const d = $("#pa"); d.replaceChildren(el("h2", null, titre)); remplir(d); const f = el("div", "rang"), ok = el("button", null, "Fermer"); ok.onclick = () => d.close(); f.append(ok); d.append(f); if (!d.open) d.showModal(); };
+let moisA = new Date(); moisA.setDate(1);
+const cleJ = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 function agenda() {
-  panneau("Agenda", d => {
-    d.append(el("p", null, "Aucun agenda relié pour l'instant. Rien n'est affiché plutôt qu'une fausse donnée."));
-    const a = el("a", null, "Ouvrir TimeTree"); a.href = "timetree://"; d.append(a);
-  });
+  const ev = (R.agenda || []).filter(e => e && e.d && e.t), M = new Date(moisA), an = M.getFullYear(), mo = M.getMonth();
+  const dec = (mo, an) => new Date(an, mo, 1), debut = new Date(an, mo, 1 - ((new Date(an, mo, 1).getDay() + 6) % 7));
+  const d = $("#pa"); d.classList.add("ag"); d.onclose = () => d.classList.remove("ag"); d.replaceChildren();
+  const tete = el("div", "agt"), pr = el("button", null, "‹"), sv = el("button", null, "›"), tt = el("h2", null, M.toLocaleDateString("fr-FR", {month: "long", year: "numeric"})), ax = el("button", null, "Aujourd'hui"), fm = el("button", null, "✕");
+  pr.onclick = () => { moisA.setMonth(mo - 1); agenda(); }; sv.onclick = () => { moisA.setMonth(mo + 1); agenda(); }; ax.onclick = () => { moisA = new Date(); moisA.setDate(1); agenda(); }; fm.onclick = () => d.close();
+  tete.append(pr, tt, sv, ax, fm); d.append(tete);
+  const g = el("div", "agg"); ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"].forEach(n => g.append(el("div", "agn", n)));
+  const auj = cleJ(new Date()), sem = Math.ceil((((new Date(an, mo + 1, 0)).getDate()) + ((new Date(an, mo, 1).getDay() + 6) % 7)) / 7);
+  for (let n = 0; n < sem * 7; n++) {
+    const j = new Date(debut); j.setDate(debut.getDate() + n); const k = cleJ(j), c = el("button", "agj" + (j.getMonth() !== mo ? " hors" : "") + (k === auj ? " auj" : ""));
+    c.append(el("b", null, j.getDate()));
+    const du = ev.filter(e => e.d <= k && (e.f || e.d) >= k);
+    du.slice(0, 3).forEach(e => { const b = el("i", null, e.t); b.style.background = e.c || "#2e7d32"; c.append(b); });
+    if (du.length > 3) c.append(el("em", null, "+" + (du.length - 3)));
+    c.onclick = () => detailJour(j, du); g.append(c);
+  }
+  d.append(g);
+  if (!ev.length) d.append(el("small", null, "Aucun événement : l'agenda n'est relié à aucune source pour l'instant."));
+  const a = el("a", null, "Ouvrir TimeTree"); a.href = "timetree://"; d.append(a);
+  if (!d.open) d.showModal();
+}
+function detailJour(j, du) {
+  const d = $("#pa"); d.replaceChildren(el("h2", null, j.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"})));
+  if (!du.length) d.append(el("p", null, "Rien de prévu."));
+  du.forEach(e => { const r = el("div", "rang"), p = el("i", "pastille"); p.style.background = e.c || "#2e7d32"; r.append(p, el("span", null, e.t)); d.append(r); });
+  const b = el("button", null, "‹ Mois"); b.onclick = agenda; d.append(b);
 }
 function appsPanneau() {
   panneau("Applications", d => { const g = el("div", "apps"); (R.apps || APPS).filter(x => x.on !== false).forEach(x => { const l = el("a", null, x.nom); l.style.background = x.couleur; l.href = x.lien; g.append(l); }); d.append(g); });

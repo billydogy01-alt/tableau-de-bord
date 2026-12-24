@@ -55,3 +55,10 @@ body.sans-anim *{transition:none!important;animation:none!important}
 #dock>*{width:150px;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:34px;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.25);border-radius:24px;background:rgba(8,14,32,.42);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 #dock b{font-size:16px;font-weight:600}#tportail{background:rgba(22,101,52,.55)!important}
 dialog small{display:block;margin-top:12px;opacity:.65}dialog .rang input[type=checkbox]{width:28px;height:28px;min-height:0}dialog .rang span{flex:1}
+dialog.ag{width:min(980px,96vw);max-height:96vh;padding:14px}
+.agt{display:flex;gap:8px;align-items:center}.agt h2{flex:1;margin:0;text-transform:capitalize;text-align:center}.agt button{min-width:46px;min-height:44px}
+.agg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:8px}.agn{text-align:center;font-size:13px;opacity:.7}
+.agj{min-height:84px;display:flex;flex-direction:column;gap:2px;align-items:stretch;text-align:left;padding:4px;background:#1b2440;border:0;border-radius:8px;color:#fff;font:inherit;overflow:hidden}
+.agj b{font-size:14px}.agj.hors{opacity:.4}.agj.auj{outline:2px solid #38bdf8}.agj.auj b{color:#38bdf8}
+.agj i{font-style:normal;font-size:12px;padding:1px 5px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.agj em{font-size:12px;opacity:.8}
+.pastille{width:14px;height:14px;border-radius:50%}
