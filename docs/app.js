@@ -32,7 +32,11 @@ const lienOk = u => /^https?:\/\//i.test(u);
 /* ---- réglages importés par lien privé : #cfg=<base64 JSON> ---- */
 (function () {
   const m = location.hash.match(/cfg=([^&]+)/); if (!m) return;
-  try { R = Object.assign(clone(DEFAUT), JSON.parse(decodeURIComponent(escape(atob(m[1]))))); sauver(); } catch (e) {}
+  // une seule importation par lien : les changements faits ensuite sur l'iPad ne sont plus écrasés
+  const vu = localStorage.getItem("tableau.cfgvu");
+  if (vu !== m[1]) {
+    try { R = Object.assign(clone(DEFAUT), JSON.parse(decodeURIComponent(escape(atob(m[1]))))); sauver(); localStorage.setItem("tableau.cfgvu", m[1]); } catch (e) {}
+  }
   history.replaceState(null, "", location.pathname + location.search);
 })();
 
