@@ -249,10 +249,18 @@ function agenda() {
     c.onclick = () => detailJour(j, du); g.append(c);
   }
   d.append(g);
-  if (!ev.length) d.append(el("small", null, "Aucun événement : l'agenda n'est relié à aucune source pour l'instant."));
+  const age = R.agendaMaj ? Math.round((Date.now() / 1000 - R.agendaMaj) / 3600) : null;
+  d.append(el("small", null, !R.agendaCle ? "Agenda non relié à TimeTree." : age === null ? "En attente de la première mise à jour." : "Mis à jour à " + new Date(R.agendaMaj * 1000).toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"}) + (age >= 3 ? " (ancien : connexion TimeTree en échec ?)" : "")));
   const a = el("a", null, "Ouvrir TimeTree"); a.href = "timetree://"; d.append(a);
   if (!d.open) d.showModal();
 }
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function majAgenda() { // chiffré AES-GCM, clé gardée sur l'iPad seulement ; en cas d'échec on garde le dernier mois connu
+  if (!R.agendaCle) return;
+  try { const j = await sur("agenda.enc"), k = await crypto.subtle.importKey("raw", b64(R.agendaCle), "AES-GCM", false, ["decrypt"]);
+    const p = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: "AES-GCM", iv: b64(j.iv)}, k, b64(j.ct)))); R.agenda = p.ev; R.agendaMaj = p.maj; sauver(); } catch (e) {}
+}
+majAgenda(); setInterval(majAgenda, 36e5);
 function detailJour(j, du) {
   const d = $("#pa"); d.replaceChildren(el("h2", null, j.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"})));
   if (!du.length) d.append(el("p", null, "Rien de prévu."));
