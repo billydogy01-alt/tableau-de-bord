@@ -270,12 +270,9 @@ function detailJour(j, du) {
 function appsPanneau() {
   panneau("Applications", d => { const g = el("div", "apps"); (R.apps || APPS).filter(x => x.on !== false).forEach(x => { const l = el("a", null, x.nom); l.style.background = x.couleur; l.href = x.lien; g.append(l); }); d.append(g); });
 }
-$("#tagenda").onclick = agenda; $("#tapps").onclick = appsPanneau;
-$("#tportail").href = R.portail.lien;
 
 /* ---------- mise à jour automatique : version.json comparé toutes les 5 min, rechargement hors usage ---------- */
 let VER = null, touche = Date.now();
 addEventListener("pointerdown", () => { touche = Date.now(); }, true);
 async function verifier() { try { const j = await sur("version.json"); if (VER === null) { VER = j.v; return; } if (j.v !== VER && Date.now() - touche > 6e4 && !document.querySelector("dialog[open]")) location.reload(); } catch (e) {} }
 verifier(); setInterval(verifier, 5 * 6e4); document.addEventListener("visibilitychange", () => { if (!document.hidden) verifier(); });
-window.__ok = 1; document.documentElement.dataset.ok = 1;

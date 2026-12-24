@@ -5,20 +5,20 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a0f26">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
-<title>Tableau</title>
+<title>Maison</title>
 <script>/* retour automatique à la version classique si cette version ne démarre pas (?force désactive) */setTimeout(function(){if(!window.__ok&&location.search.indexOf("force")<0)location.replace("classique/")},6000)</script><link rel="stylesheet" href="style.css"></head>
 <body>
 <canvas id="ciel"></canvas>
 <div id="app">
-  <header id="haut"><div id="puces"></div><button id="bmaint" hidden>↺ Maintenant</button><button id="bgear" aria-label="Réglages">⚙</button></header>
+  <header id="haut"><button id="bretour">‹ Maison</button><div id="puces"></div><button id="bmaint" hidden>↺ Maintenant</button><button id="bgear" aria-label="Réglages">⚙</button></header>
   <main id="centre"><div id="contenu">
     <div id="ville"></div><div id="quand"></div><div id="temp"></div><div id="cond"></div><div id="infos"></div><div id="maj"></div>
   </div><div id="aide">Touche pour le détail · balaie pour changer de ville</div></main>
   <section id="scrub" class="verre" aria-label="Avancer dans les heures"><div id="courbe"></div><div id="repere"></div><div id="pouce"><b></b></div><div id="icones"></div></section>
 </div>
-<nav id="dock"><button id="tagenda">📅<b>Agenda</b></button><a id="tportail" href="G2CallApp://">🚪<b>Portail</b></a><button id="tapps">▦<b>Apps</b></button></nav>
+<div id="accueil"><header id="ent"><button id="bnom">Maison<i></i></button><div id="edit"><button id="bplus">＋ Ajouter</button><button id="bfini">Terminé</button><small>Glisse pour déplacer · coin ◢ pour redimensionner</small></div></header><div id="gril"></div><nav id="barre"></nav></div>
 <div id="tourne"><div>⟳<br>Tourne l'iPad en mode paysage</div></div>
 <div id="detail" class="verre"><button id="fermer" aria-label="Fermer">✕</button><div id="dcorps"></div></div>
 <dialog id="reg"></dialog><dialog id="pa"></dialog>
-<script src="app.js"></script>
+<script src="app.js"></script><script src="accueil.js"></script>
 </body></html>

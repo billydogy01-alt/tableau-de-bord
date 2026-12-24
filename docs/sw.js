@@ -1,4 +1,4 @@
-const V = "vivant-v2", FICHIERS = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icon.png"];
+const V = "vivant-v2", FICHIERS = ["./", "index.html", "style.css", "app.js", "accueil.js", "manifest.webmanifest", "icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(FICHIERS))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith("vivant-") && x !== V).map(x => caches.delete(x)))).then(() => clients.claim())); });
 self.addEventListener("fetch", e => {
