@@ -225,21 +225,10 @@ construirePuces(); afficher(true);
 rafraichir(); setInterval(rafraichir, 20 * 6e4); addEventListener("online", rafraichir);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
-/* ---------- dock : À faire, Agenda, Portail, Apps (aucune fausse donnée) ---------- */
+/* ---------- dock : Agenda, Portail, Apps (aucune fausse donnée) ---------- */
 const APPS = [{nom: "Gmail", lien: "googlegmail://", couleur: "#c5221f"}, {nom: "Outlook", lien: "ms-outlook://", couleur: "#0f6cbd"}, {nom: "TimeTree", lien: "timetree://", couleur: "#2e7d32"}, {nom: "Starlink", lien: "com.starlink.mobile://", couleur: "#374151"}, {nom: "Deco", lien: "decotoolbox://", couleur: "#0e7490"}];
-R.taches = R.taches || []; R.portail = R.portail || {lien: "G2CallApp://"};
+R.portail = R.portail || {lien: "G2CallApp://"};
 const panneau = (titre, remplir) => { const d = $("#pa"); d.replaceChildren(el("h2", null, titre)); remplir(d); const f = el("div", "rang"), ok = el("button", null, "Fermer"); ok.onclick = () => d.close(); f.append(ok); d.append(f); if (!d.open) d.showModal(); };
-function aFaire() {
-  panneau("À faire", d => {
-    const f = el("div", "rang"), i = el("input"), b = el("button", null, "Ajouter"); i.placeholder = "Nouvelle tâche ou course"; f.append(i, b);
-    b.onclick = () => { if (!i.value.trim()) return; R.taches.push({t: i.value.trim(), ok: false}); sauver(); aFaire(); };
-    d.append(f);
-    if (!R.taches.length) d.append(el("p", null, "Rien à faire pour l'instant."));
-    R.taches.forEach((x, n) => { const r = el("div", "rang"), c = el("input"); c.type = "checkbox"; c.checked = x.ok; c.onchange = () => { x.ok = c.checked; sauver(); aFaire(); };
-      const s = el("span", null, x.t); if (x.ok) s.style.textDecoration = "line-through"; const k = el("button", null, "✕"); k.onclick = () => { R.taches.splice(n, 1); sauver(); aFaire(); }; r.append(c, s, k); d.append(r); });
-    d.append(el("small", null, "Liste gardée sur cet iPad. Pas encore reliée à Notes ni à Rappels."));
-  });
-}
 function agenda() {
   panneau("Agenda", d => {
     d.append(el("p", null, "Aucun agenda relié pour l'instant. Rien n'est affiché plutôt qu'une fausse donnée."));
@@ -249,7 +238,7 @@ function agenda() {
 function appsPanneau() {
   panneau("Applications", d => { const g = el("div", "apps"); (R.apps || APPS).filter(x => x.on !== false).forEach(x => { const l = el("a", null, x.nom); l.style.background = x.couleur; l.href = x.lien; g.append(l); }); d.append(g); });
 }
-$("#tafaire").onclick = aFaire; $("#tagenda").onclick = agenda; $("#tapps").onclick = appsPanneau;
+$("#tagenda").onclick = agenda; $("#tapps").onclick = appsPanneau;
 $("#tportail").href = R.portail.lien;
 
 /* ---------- mise à jour automatique : version.json comparé toutes les 5 min, rechargement hors usage ---------- */
