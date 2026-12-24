@@ -1,7 +1,6 @@
 /* Accueil « Maison » : widgets posés sur le ciel vivant. Disposition mémorisée dans R.widgets (appui long = édition). */
 let COLS = 8, ROWS = 5, MODE = "l"; const MIN = {horloge: [2, 1], meteo: [2, 2], mois: [3, 2], portail: [1, 1]}, DEF = {horloge: [3, 2], meteo: [3, 2], mois: [5, 3], portail: [2, 1]};
-const defautL = () => { const w = [{id: 1, t: "horloge", x: 0, y: 0, w: 4, h: 3}, {id: 2, t: "meteo", x: 4, y: 0, w: 4, h: 3}, {id: 3, t: "portail", x: 0, y: 3, w: 4, h: 2}];
-  if (R.villes.length > 1) w.push({id: 4, t: "meteo", v: R.villes[1].nom, x: 4, y: 3, w: 4, h: 2}); return w; };
+const defautL = () => [{id: 1, t: "horloge", x: 0, y: 0, w: 3, h: 2}, {id: 2, t: "meteo", x: 0, y: 2, w: 3, h: 2}, {id: 3, t: "portail", x: 0, y: 4, w: 3, h: 1}, {id: 4, t: "mois", x: 3, y: 0, w: 5, h: 5}];
 /* écran partagé : une disposition par largeur (s ≈ 1/3, m ≈ 1/2, t ≈ 2/3, l = plein écran) */
 const GRILLE = {l: [8, 5], t: [6, 5], m: [4, 5], s: [2, 5]}, SLOT = {l: "widgets", t: "widgetsT", m: "widgetsM", s: "widgetsS"};
 const DEFS = {t: [["horloge", 0, 0, 3, 2], ["meteo", 3, 0, 3, 3], ["portail", 0, 2, 3, 2]], m: [["horloge", 0, 0, 4, 2], ["meteo", 0, 2, 4, 2], ["portail", 0, 4, 4, 1]], s: [["horloge", 0, 0, 2, 1], ["meteo", 0, 1, 2, 2], ["portail", 0, 3, 2, 1]]};
@@ -10,7 +9,7 @@ const SL = () => SLOT[MODE], LW = () => R[SL()];
 const modeLarg = () => innerWidth < 420 ? "s" : innerWidth < 600 ? "m" : innerWidth < 800 ? "t" : "l";
 const ANCIEN = '[{"id":1,"t":"horloge","x":0,"y":0,"w":3,"h":2},{"id":2,"t":"meteo","x":3,"y":0,"w":3,"h":2},{"id":3,"t":"portail","x":6,"y":0,"w":2,"h":1},{"id":4,"t":"mois","x":0,"y":2,"w":5,"h":3}]';
 if (!Array.isArray(R.widgets) || !R.widgets.length || JSON.stringify(R.widgets) === ANCIEN) { R.widgets = defaut(); sauver(); }
-else if (!R.moisMasque) { R.moisMasque = 1; if (!R.agendaMaj) R.widgets = R.widgets.filter(z => z.t !== "mois"); sauver(); } // le mois vide est retiré une fois, ré-ajoutable
+else if (!R.dispoMois) { R.dispoMois = 1; R.widgets = defaut(); sauver(); } // nouvelle disposition par défaut (mois grand à droite), une seule fois
 const gril = $("#gril"), maj = new Map(); let cw = 0, ch = 0, edit = false, lp = 0, longue = 0, gest = null;
 const nomMaison = () => R.nom || "Maison";
 function regler() { MODE = modeLarg(); [COLS, ROWS] = GRILLE[MODE]; if (!Array.isArray(R[SL()]) || !R[SL()].length) { R[SL()] = defaut(MODE); sauver(); } document.body.dataset.larg = MODE; }
@@ -62,9 +61,10 @@ const B = {
         if (w.h >= 4) du.slice(0, 2).forEach(e => { const p = el("i", null, e.t); p.style.background = e.c || "#2e7d32"; b.append(p); }); else { const r = el("span"); du.slice(0, 3).forEach(e => { const p = el("u"); p.style.background = e.c || "#2e7d32"; r.append(p); }); b.append(r); }
         b.onclick = () => { if (edit || Date.now() - swipe < 400) return; detailJour(j, du); const d = $("#pa"); if (!d.open) d.showModal(); }; g.append(b);
       }
-      pied.textContent = !R.agendaCle ? "Agenda non relié à TimeTree" : R.agendaMaj ? "TimeTree · mis à jour à " + hhmm(R.agendaMaj * 1000) : "TimeTree · en attente de la première mise à jour";
+      pied.textContent = !R.agendaCle || !R.agendaMaj ? "TimeTree non relié" : "TimeTree · mis à jour à " + hhmm(R.agendaMaj * 1000);
     };
     pr.onclick = () => { st.m.setMonth(st.m.getMonth() - 1); f(); }; sv.onclick = () => { st.m.setMonth(st.m.getMonth() + 1); f(); };
+    pied.onclick = () => { if (!edit) location.href = "timetree://"; }; pied.style.cursor = "pointer";
     tt.onclick = () => { if (!edit) { moisA = new Date(st.m); agenda(); } };
     let p0 = null; g.addEventListener("pointerdown", e => { p0 = e.clientX; }); g.addEventListener("pointerup", e => { if (p0 === null) return; const dx = e.clientX - p0; p0 = null; if (Math.abs(dx) > 50) { swipe = Date.now(); st.m.setMonth(st.m.getMonth() + (dx < 0 ? 1 : -1)); f(); } });
     return f;
