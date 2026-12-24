@@ -101,3 +101,14 @@ body.edit .x,body.edit .rz{display:flex}
 #barre a{display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;text-decoration:none;width:84px;font-size:13px}
 #barre i{width:60px;height:60px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:28px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 #bretour{white-space:nowrap}
+
+.wi{transition:transform .12s ease,background .12s}
+body:not(.edit) .w:active .wi{transform:scale(.96);background:rgba(8,14,32,.6)}
+#barre a:active i{transform:scale(.9)}#barre i{transition:transform .1s}
+body.nuit #accueil{filter:brightness(.72)}#accueil{transition:opacity .3s,filter 2s}
+.pluie{display:flex;gap:2px;align-items:flex-end;height:90px;margin:6px 0 4px}
+.pluie div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.pluie i{display:block;width:100%;background:#7dd3fc;border-radius:3px 3px 0 0}.pluie small{height:16px;font-size:11px;opacity:.75}
+#detail{z-index:9}
+.wi:has(.pt){padding:0}.pt{margin:0}
+body.meteo #accueil{visibility:hidden;transition:opacity .3s,visibility 0s .3s}

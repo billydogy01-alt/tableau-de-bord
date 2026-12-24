@@ -193,6 +193,10 @@ function ouvrirDetail() {
   const d = donnees(), v = R.villes[ville], b = $("#dcorps"); if (!d || !v) return; b.replaceChildren();
   b.append(el("h3", null, v.nom + " · 7 jours"), el("p", null, "Lever " + d.j[0].sr + " · coucher " + d.j[0].ss + " · données Open-Meteo"));
   const g = el("div", "grille"); [["Ressenti", Math.round(d.cur.A) + "°"], ["Humidité", d.cur.u + " %"], ["Vent", Math.round(d.cur.v) + " km/h"], ["Pluie (3 h)", Math.max(...d.h.slice(0, 3).map(x => x.p)) + " %"]].forEach(([a, z]) => { const q = el("div"); q.append(el("small", null, a), el("b", null, z)); g.append(q); }); b.append(g);
+  b.append(el("h3", null, "Pluie heure par heure"));
+  const pl = el("div", "pluie"); d.h.slice(0, 24).forEach((x, i) => { const c = el("div"), bar = el("i"); bar.style.height = Math.max(2, x.p) + "%"; c.append(bar, el("small", null, i % 3 ? "" : x.t.slice(11, 13) + "h")); pl.append(c); }); b.append(pl);
+  const vm = d.h.slice(0, 24).reduce((m, x) => x.v > m.v ? x : m, d.h[0]);
+  b.append(el("p", null, "Vent maximal sur 24 h : " + Math.round(vm.v) + " km/h vers " + vm.t.slice(11, 13) + " h · lever " + d.j[0].sr + " · coucher " + d.j[0].ss));
   const mn = Math.min(...d.j.map(x => x.mn)), mx = Math.max(...d.j.map(x => x.mx)), sp = Math.max(1, mx - mn);
   d.j.forEach((x, i) => { const r = el("div", "jour"), bar = el("div", "barre"), t = el("i"); t.style.left = (x.mn - mn) / sp * 100 + "%"; t.style.width = Math.max(4, (x.mx - x.mn) / sp * 100) + "%"; bar.append(t);
     r.append(el("span", null, i ? new Date(x.d).toLocaleDateString("fr-FR", {weekday: "long"}) : "Aujourd'hui"), el("span", null, emoji(x.c, 0)), el("small", null, Math.round(x.mn) + "°"), bar, el("span", null, Math.round(x.mx) + "°"), el("small", null, x.p + " %")); b.append(r); });

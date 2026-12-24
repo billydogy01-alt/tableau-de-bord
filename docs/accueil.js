@@ -1,7 +1,10 @@
 /* Accueil « Maison » : widgets posés sur le ciel vivant. Disposition mémorisée dans R.widgets (appui long = édition). */
 const COLS = 8, ROWS = 5, MIN = {horloge: [2, 1], meteo: [2, 2], mois: [3, 2], portail: [1, 1]}, DEF = {horloge: [3, 2], meteo: [3, 2], mois: [5, 3], portail: [2, 1]};
-const defaut = () => [{id: 1, t: "horloge", x: 0, y: 0, w: 3, h: 2}, {id: 2, t: "meteo", x: 3, y: 0, w: 3, h: 2}, {id: 3, t: "portail", x: 6, y: 0, w: 2, h: 1}, {id: 4, t: "mois", x: 0, y: 2, w: 5, h: 3}];
-if (!Array.isArray(R.widgets) || !R.widgets.length) R.widgets = defaut();
+const defaut = () => { const w = [{id: 1, t: "horloge", x: 0, y: 0, w: 4, h: 3}, {id: 2, t: "meteo", x: 4, y: 0, w: 4, h: 3}, {id: 3, t: "portail", x: 0, y: 3, w: 4, h: 2}];
+  if (R.villes.length > 1) w.push({id: 4, t: "meteo", v: R.villes[1].nom, x: 4, y: 3, w: 4, h: 2}); return w; };
+const ANCIEN = '[{"id":1,"t":"horloge","x":0,"y":0,"w":3,"h":2},{"id":2,"t":"meteo","x":3,"y":0,"w":3,"h":2},{"id":3,"t":"portail","x":6,"y":0,"w":2,"h":1},{"id":4,"t":"mois","x":0,"y":2,"w":5,"h":3}]';
+if (!Array.isArray(R.widgets) || !R.widgets.length || JSON.stringify(R.widgets) === ANCIEN) { R.widgets = defaut(); sauver(); }
+else if (!R.moisMasque) { R.moisMasque = 1; if (!R.agendaMaj) R.widgets = R.widgets.filter(z => z.t !== "mois"); sauver(); } // le mois vide est retiré une fois, ré-ajoutable
 const gril = $("#gril"), maj = new Map(); let cw = 0, ch = 0, edit = false, lp = 0, longue = 0, gest = null;
 const nomMaison = () => R.nom || "Maison";
 const mesure = () => { const r = gril.getBoundingClientRect(); cw = r.width / COLS; ch = r.height / ROWS; };
@@ -21,7 +24,8 @@ $("#bretour").onclick = () => { $("#detail").classList.remove("ouvert"); documen
 const B = {
   horloge(w, c) {
     const h = el("div", "hh"), d = el("div", "hd"); h.style.fontSize = Math.min(w.h * ch * .5, w.w * cw * .26) + "px"; c.append(h, d);
-    return () => { const n = new Date(); h.textContent = n.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"}); d.textContent = n.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"}); };
+    const o = R.horloge || {}; h.style.fontWeight = o.gras ? 500 : 200;
+    return () => { const n = new Date(); h.textContent = n.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit", hour12: !!o.h12}); d.textContent = o.date === false ? "" : n.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"}); };
   },
   portail(w, c) {
     const a = el("a", "pt"); a.href = R.portail.lien; a.append(el("span", null, "🚪"), el("b", null, "Portail")); c.append(a); return () => {};
@@ -66,7 +70,9 @@ function monter(w) {
   const vieux = gril.querySelector('.w[data-id="' + w.id + '"]'); if (vieux) vieux.replaceWith(e); else gril.append(e);
 }
 const monterTout = () => { mesure(); gril.replaceChildren(); maj.clear(); R.widgets.forEach(monter); };
-const tick = () => { maj.forEach(f => f()); accent(); };
+const tick = () => { maj.forEach(f => f()); accent();
+  const D = donnee_(R.villes[0]); document.body.classList.toggle("nuit", !!(D && D.d.cur.n));
+  const k = Math.floor(Date.now() / 6e5) % 7; $("#accueil").style.transform = "translate(" + (k % 3 * 2 - 2) + "px," + (k % 4 - 1) + "px)"; }; // décalage de ±2 px toutes les 10 min : évite le marquage de l'écran
 addEventListener("resize", () => { mesure(); monterTout(); });
 
 /* ---- édition : appui long, glisser, coin = redimensionner ---- */
@@ -122,6 +128,8 @@ reglages = function () {
   const r1 = el("div", "rang"), nom = el("input"); nom.value = nomMaison(); nom.onchange = () => { R.nom = nom.value.trim() || "Maison"; sauver(); accent(); }; r1.append(el("span", null, "Nom"), nom); s.append(r1);
   const r2 = el("div", "rang"); r2.append(el("span", null, "Couleur"));
   [["Ciel", null], ["Bleu", "#7dd3fc"], ["Vert", "#86efac"], ["Rose", "#f9a8d4"], ["Ambre", "#fcd34d"], ["Violet", "#c4b5fd"]].forEach(([n, v]) => { const b = el("button", null, n); b.style.outline = (R.accent || null) === v ? "2px solid #fff" : "none"; b.onclick = () => { R.accent = v; if (!v) delete R.accent; sauver(); accent(); reglages(); }; r2.append(b); }); s.append(r2);
+  const ho = R.horloge || (R.horloge = {}), r4 = el("div", "rang"); r4.append(el("span", null, "Horloge"));
+  [["12 h", "h12"], ["Gras", "gras"], ["Date", "date"]].forEach(([n, k]) => { const b = el("button", null, n + " : " + ((k === "date" ? ho.date !== false : ho[k]) ? "oui" : "non")); b.onclick = () => { ho[k] = k === "date" ? ho.date === false : !ho[k]; sauver(); monterTout(); reglages(); }; r4.append(b); }); s.append(r4);
   const r3 = el("div", "rang"), be = el("button", null, "Modifier les widgets"), br = el("button", null, "Disposition d'origine");
   be.onclick = () => { d.close(); edition(true); }; br.onclick = () => { R.widgets = defaut(); sauver(); monterTout(); }; r3.append(be, br); s.append(r3, el("h3", null, "Barre d'applications"));
   const L = R.apps || APPS; if (!R.apps) R.apps = L.map(x => Object.assign({}, x));
@@ -133,5 +141,5 @@ reglages = function () {
 };
 
 /* ---- démarrage ---- */
-barre(); monterTout(); accent(); setInterval(tick, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+barre(); monterTout(); accent(); setInterval(tick, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) { rafraichir(); tick(); } });
 window.__ok = 1; document.documentElement.dataset.ok = 1;
