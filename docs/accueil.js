@@ -7,8 +7,8 @@ const DEFS = {t: [["horloge", 0, 0, 3, 2], ["meteo", 3, 0, 3, 3], ["portail", 0,
 const defaut = m => m === "l" || !m ? defautL() : DEFS[m].map((d, i) => ({id: i + 1, t: d[0], x: d[1], y: d[2], w: d[3], h: d[4]}));
 const SL = () => SLOT[MODE], LW = () => R[SL()];
 const modeLarg = () => innerWidth < 420 ? "s" : innerWidth < 600 ? "m" : innerWidth < 800 ? "t" : "l";
-/* deux pages : w.p = 1 pour la seconde, absent ou 0 pour la première */
-const PAGES = 2, piste = $("#piste"), pgs = [...piste.children]; let page = 0, glisse = 0;
+/* pages : w.p = numéro de page (absent ou 0 = première), R.pages = nombre de pages */
+const PAGES_MAX = 8, piste = $("#piste"); let pgs = [], page = 0, glisse = 0;
 const gril = $("#gril"), maj = new Map(); let cw = 0, ch = 0, edit = false, lp = 0, longue = 0, gest = null;
 const nomMaison = () => R.nom || "Maison";
 function regler() { MODE = modeLarg(); [COLS, ROWS] = GRILLE[MODE]; if (!Array.isArray(R[SL()]) || !R[SL()].length) { R[SL()] = defaut(MODE); sauver(); } document.body.dataset.larg = MODE; }
@@ -75,7 +75,7 @@ function monter(w) {
   e.append(c, x, el("i", "rz", "◢")); maj.set(w.id, B[w.t](w, c)); maj.get(w.id)();
   const vieux = gril.querySelector('.w[data-id="' + w.id + '"]'); if (vieux) vieux.remove(); pgs[w.p || 0].append(e); vides();
 }
-const monterTout = () => { regler(); mesure(); gril.querySelectorAll(".w").forEach(e => e.remove()); maj.clear(); LW().forEach(monter); vides(); };
+const monterTout = () => { regler(); mesure(); batirPages(); maj.clear(); LW().forEach(monter); vides(); allerPage(page); };
 const tick = () => { maj.forEach(f => f()); accent();
   const D = donnee_(R.villes[0]); document.body.classList.toggle("nuit", !!(D && D.d.cur.n));
   const k = Math.floor(Date.now() / 6e5) % 7; $("#accueil").style.transform = "translate(" + (k % 3 * 2 - 2) + "px," + (k % 4 - 1) + "px)"; }; // décalage de ±2 px toutes les 10 min : évite le marquage de l'écran
@@ -83,11 +83,16 @@ addEventListener("resize", () => { if (edit) return; clearTimeout(rz_); rz_ = se
 let rz_ = 0;
 
 /* ---- pages : balayer hors des zones qui ont leur propre geste (jours du mois, curseur météo) ; les bords de l'écran changent toujours de page ---- */
+function batirPages() {
+  const n = R.pages = Math.min(PAGES_MAX, Math.max(1, R.pages || 3, ...Object.values(SLOT).flatMap(k => (R[k] || []).map(w => (w.p || 0) + 1))));
+  pgs = Array.from({length: n}, (_, i) => { const p = el("div", "pg"), b = el("button", "pvide", "＋ Ajouter un widget"); p.style.left = i * 100 + "vw"; p.style.right = -i * 100 + "vw"; b.onclick = ajouter; p.append(b); return p; });
+  piste.replaceChildren(...pgs); $("#points").replaceChildren(...pgs.map(() => el("i")));
+}
 const vides = () => pgs.forEach((p, i) => p.classList.toggle("vide", !LW().some(w => (w.p || 0) === i)));
 const glisser = dx => { piste.style.transform = "translateX(calc(" + -page * 100 + "vw + " + dx + "px))"; };
 function allerPage(n) {
-  page = Math.max(0, Math.min(PAGES - 1, n)); piste.classList.remove("suit"); glisser(0);
-  $("#points").setAttribute("aria-label", "Page " + (page + 1) + " sur " + PAGES); [...$("#points").children].forEach((d, i) => d.classList.toggle("on", i === page));
+  page = Math.max(0, Math.min(pgs.length - 1, n)); piste.classList.remove("suit"); glisser(0);
+  $("#points").setAttribute("aria-label", "Page " + (page + 1) + " sur " + pgs.length); $("#bpmoins").hidden = !page; $("#bpplus").hidden = pgs.length >= PAGES_MAX; [...$("#points").children].forEach((d, i) => d.classList.toggle("on", i === page));
   if (!gest) pgs.forEach((p, i) => { p.inert = i !== page; });
 }
 const acc = $("#accueil"); let bal = null;
@@ -99,7 +104,7 @@ acc.addEventListener("pointerdown", e => {
 acc.addEventListener("pointermove", e => {
   if (!bal || !e.isPrimary || gest) return; const dx = e.clientX - bal.x, dy = e.clientY - bal.y;
   if (!bal.ok) { if (Math.abs(dy) > 12 && Math.abs(dy) >= Math.abs(dx)) { bal = null; return; } if (Math.abs(dx) < 12) return; bal.ok = true; acc.setPointerCapture(e.pointerId); piste.classList.add("suit"); }
-  glisser((dx < 0 ? page === PAGES - 1 : page === 0) ? dx / 4 : dx);
+  glisser((dx < 0 ? page === pgs.length - 1 : page === 0) ? dx / 4 : dx);
 });
 const finBal = e => { const b = bal; bal = null; if (!b || !b.ok) return; glisse = Date.now(); const dx = e.clientX - b.x; allerPage(page + (e.type === "pointerup" && Math.abs(dx) > 60 ? (dx < 0 ? 1 : -1) : 0)); };
 acc.addEventListener("pointerup", finBal); acc.addEventListener("pointercancel", finBal);
@@ -117,7 +122,7 @@ gril.addEventListener("pointermove", e => {
   if (lp && Math.hypot(e.clientX - gril._p[0], e.clientY - gril._p[1]) > 10) { clearTimeout(lp); lp = 0; }
   if (!gest) return; const dx = e.clientX - gest.x0, dy = e.clientY - gest.y0, s = gest.we.style;
   const sens = gest.rz || Math.abs(dx) < 40 ? 0 : e.clientX > innerWidth - 40 ? 1 : e.clientX < 40 ? -1 : 0;   // tenu au bord une demi-seconde : passe à l'autre page
-  if (!sens) { clearTimeout(gest.bord); gest.bord = 0; } else if (!gest.bord) gest.bord = setTimeout(() => { if (!gest) return; allerPage(page + sens); s.transform = "translate(" + (gest.dx + (page - gest.p0) * innerWidth) + "px," + gest.dy + "px)"; }, 500);
+  if (!sens) { clearTimeout(gest.bord); gest.bord = 0; } else if (!gest.bord) gest.bord = setTimeout(() => { if (!gest) return; gest.bord = 0; allerPage(page + sens); s.transform = "translate(" + (gest.dx + (page - gest.p0) * innerWidth) + "px," + gest.dy + "px)"; }, 500);
   gest.dx = dx; gest.dy = dy;
   if (gest.rz) { s.width = Math.max(cw, gest.w.w * cw + dx) + "px"; s.height = Math.max(ch, gest.w.h * ch + dy) + "px"; } else s.transform = "translate(" + (dx + (page - gest.p0) * innerWidth) + "px," + dy + "px)";
 });
@@ -134,12 +139,21 @@ function ajouter() {
   panneau("Ajouter un widget", d => {
     const l = el("div", "apps"), msg = el("small"), mk = (nom, t, v) => { const b = el("button", null, nom); b.onclick = () => {
       const W = Math.min(DEF[t][0], COLS), H = Math.min(DEF[t][1], ROWS), p = trou(W, H, page);
-      if (!p) { msg.textContent = "Pas de place sur cette page : retire ou réduis un widget, ou va sur l'autre page."; return; }
+      if (!p) { msg.textContent = "Pas de place sur cette page : retire ou réduis un widget, ou change de page."; return; }
       const w = Object.assign({id: Math.max(0, ...LW().map(z => z.id)) + 1, t, p: page, w: W, h: H}, p); if (v) w.v = v; LW().push(w); sauver(); monter(w); d.close(); }; l.append(b); };
     mk("🕘 Horloge", "horloge"); mk("📅 Mois TimeTree", "mois"); mk("🚪 Portail", "portail"); R.villes.forEach(v => mk("🌤 Météo · " + v.nom, "meteo", v.nom)); d.append(l, msg);
   });
 }
-$("#bplus").onclick = ajouter; gril.querySelectorAll(".pvide").forEach(b => b.onclick = ajouter);
+$("#bplus").onclick = ajouter;
+$("#bpplus").onclick = () => { R.pages = pgs.length + 1; sauver(); page = R.pages - 1; monterTout(); };
+function retirerPage(n) { // la première page ne se retire pas
+  if (!n) return; Object.values(SLOT).forEach(k => { if (R[k]) R[k] = R[k].filter(w => (w.p || 0) !== n).map(w => (w.p || 0) > n ? Object.assign({}, w, {p: w.p - 1}) : w); });
+  R.pages = pgs.length - 1; sauver(); page = n - 1; monterTout();
+}
+$("#bpmoins").onclick = () => {
+  const n = page, nb = Math.max(...Object.values(SLOT).map(k => (R[k] || []).filter(w => (w.p || 0) === n).length)); if (!nb) return retirerPage(n);
+  panneau("Retirer la page " + (n + 1) + " ?", d => { const b = el("button", "danger", "Retirer la page"); b.onclick = () => { d.close(); retirerPage(n); }; d.append(el("p", null, nb > 1 ? "Ses " + nb + " widgets seront retirés aussi." : "Son widget sera retiré aussi."), b); });
+};
 
 /* ---- barre d'applications (modifiable) ---- */
 function barre() {
