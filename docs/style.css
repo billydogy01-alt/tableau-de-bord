@@ -74,6 +74,12 @@ body.meteo #accueil{opacity:0;pointer-events:none}
 body.edit #edit{display:flex}
 #bplus,#bfini{background:var(--acc);color:#0a0f26;border-color:transparent;font-weight:600;text-shadow:none}
 #gril{position:relative;flex:1;min-height:0}
+#accueil{overflow:hidden;touch-action:none}
+#piste,.pg{position:absolute;inset:0}#piste{transition:transform .28s cubic-bezier(.2,.8,.2,1);will-change:transform}#piste.suit{transition:none}
+.pg+.pg{left:100vw;right:-100vw}.pg:has(.tire){z-index:3}
+.pvide{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:18px 28px;font-size:20px}.pg.vide .pvide{display:block}
+#points{position:relative;height:0;z-index:2;display:flex;justify-content:center;gap:10px}#points i{width:8px;height:8px;margin-top:-2px;border-radius:50%;background:rgba(255,255,255,.4);transition:background .2s}#points i.on{background:#fff}
+#accueil a{-webkit-user-drag:none}
 .w{position:absolute;padding:6px;transition:left .2s,top .2s,width .2s,height .2s}
 .w.tire{transition:none;z-index:3}
 .wi{height:100%;border-radius:26px;background:rgba(8,14,32,.42);border:1px solid rgba(255,255,255,.14);padding:14px 18px;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:center}

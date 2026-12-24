@@ -16,7 +16,7 @@ const hhmm = t => new Date(t).toLocaleTimeString("fr-FR", {hour: "2-digit", minu
 (function () {
   const m = location.hash.match(/cfg=([^&]+)/); if (!m) return;
   if (localStorage.getItem("tableau.cfgvu") !== m[1]) {
-    try { R = Object.assign({villes: []}, JSON.parse(decodeURIComponent(escape(atob(m[1]))))); R.villes = R.villes || []; R.vivant = Object.assign({anim: null}, R.vivant || {}); sauver(); localStorage.setItem("tableau.cfgvu", m[1]); } catch (e) {}
+    try { R = Object.assign({villes: []}, R, JSON.parse(decodeURIComponent(escape(atob(m[1]))))); R.villes = R.villes || []; R.vivant = Object.assign({anim: null}, R.vivant || {}); sauver(); localStorage.setItem("tableau.cfgvu", m[1]); } catch (e) {}
   }
   history.replaceState(null, "", location.pathname + location.search);
 })();
