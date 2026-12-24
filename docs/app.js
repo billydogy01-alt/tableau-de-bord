@@ -82,7 +82,7 @@ const rendus = {
     const k = carte("meteo", "Météo", "Open-Meteo"); k.c.onclick = () => { location.href = "weather://"; }; k.c.title = "Ouvrir l'app Météo d'Apple";
     const dessiner = () => {
       k.corps.replaceChildren();
-      if (!R.villes.length) { k.corps.append(el("p", "vide", "Aucune ville : ouvre ⚙ Réglages pour en ajouter.")); return; }
+      if (!R.villes.length) { k.corps.append(el("p", "vide", "Aucune ville : ouvre ⚙ Réglages, ajoute-en ou colle ton lien privé dans « Importer ».")); return; }
       const m = cache.meteo; if (!m) { k.corps.append(el("p", "vide", "Pas de donnée pour l'instant.")); return; }
       k.maj(m.t, 3 * 36e5);
       m.d.forEach(v => {
@@ -223,7 +223,7 @@ function ouvrirReglages() {
 
   sect("Sauvegarde");
   const ta = el("textarea"); ta.value = JSON.stringify(R); form.append(ta);
-  const r2 = rang(); const bi = el("button", null, "Importer ce texte"); bi.onclick = () => { try { R = Object.assign(clone(DEFAUT), JSON.parse(ta.value)); sauver(); location.reload(); } catch (e) { alert("Texte invalide."); } };
+  const r2 = rang(); const bi = el("button", null, "Importer (texte ou lien privé)"); bi.onclick = () => { try { const t = ta.value.trim(), m = t.match(/cfg=([^&\s]+)/); R = Object.assign(clone(DEFAUT), JSON.parse(m ? decodeURIComponent(escape(atob(m[1]))) : t)); sauver(); location.reload(); } catch (e) { alert("Texte invalide."); } };
   const bc = el("button", null, "Copier"); bc.onclick = () => { ta.select(); try { document.execCommand("copy"); } catch (e) {} }; r2.append(bi, bc);
   const rz = rang(); const bz = el("button", null, "Tout remettre par défaut"); bz.onclick = () => { if (confirm("Effacer tous les réglages ?")) { localStorage.removeItem(CLE); location.reload(); } }; rz.append(bz);
   const fin = rang(); const ok = el("button", "p", "Enregistrer et fermer"); ok.onclick = () => { sauver(); d.close(); theme(); monter(); rotation(); toutMaj(); }; fin.append(ok);
