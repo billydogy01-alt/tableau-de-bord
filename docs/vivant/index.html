@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0f26">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
+<title>Vivant · Météo</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<canvas id="ciel"></canvas>
+<div id="app">
+  <header id="haut"><div id="puces"></div><button id="bmaint" hidden>↺ Maintenant</button><button id="bgear" aria-label="Réglages">⚙</button></header>
+  <main id="centre"><div id="contenu">
+    <div id="ville"></div><div id="quand"></div><div id="temp"></div><div id="cond"></div><div id="infos"></div><div id="maj"></div>
+  </div><div id="aide">Touche pour le détail · balaie pour changer de ville</div></main>
+  <section id="scrub" class="verre" aria-label="Avancer dans les heures"><div id="courbe"></div><div id="repere"></div><div id="pouce"><b></b></div><div id="icones"></div></section>
+</div>
+<div id="detail" class="verre"><button id="fermer" aria-label="Fermer">✕</button><div id="dcorps"></div></div>
+<dialog id="reg"></dialog>
+<script src="app.js"></script>
+</body></html>
