@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tableau">
+<title>Tableau de bord</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div id="heure" aria-live="off">--:--</div>
+  <div id="date"></div>
+  <div id="etat" role="status"></div>
+  <button id="btnReglages" aria-label="Réglages">⚙</button>
+</header>
+<main id="grille"></main>
+<nav id="points" aria-hidden="true"></nav>
+<dialog id="reglages"></dialog>
+<script src="app.js"></script>
+</body>
+</html>
