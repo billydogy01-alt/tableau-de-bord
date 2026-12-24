@@ -1,5 +1,5 @@
 /* Accueil « Maison » : widgets posés sur le ciel vivant. Disposition mémorisée dans R.widgets (appui long = édition). */
-let COLS = 8, ROWS = 5, MODE = "l"; const MIN = {horloge: [2, 1], meteo: [2, 2], mois: [3, 2], portail: [1, 1]}, DEF = {horloge: [3, 2], meteo: [3, 2], mois: [5, 3], portail: [2, 1]};
+let COLS = 8, ROWS = 5, MODE = "l"; const MIN = {horloge: [2, 1], meteo: [2, 2], mois: [3, 2], portail: [1, 1], camera: [2, 2]}, DEF = {horloge: [3, 2], meteo: [3, 2], mois: [5, 3], portail: [2, 1], camera: [5, 4]};
 const defautL = () => [{id: 1, t: "horloge", x: 0, y: 0, w: 3, h: 2}, {id: 2, t: "meteo", x: 0, y: 2, w: 3, h: 2}, {id: 3, t: "portail", x: 0, y: 4, w: 3, h: 1}, {id: 4, t: "mois", x: 3, y: 0, w: 5, h: 5}];
 /* écran partagé : une disposition par largeur (s ≈ 1/3, m ≈ 1/2, t ≈ 2/3, l = plein écran) */
 const GRILLE = {l: [8, 5], t: [6, 5], m: [4, 5], s: [2, 5]}, SLOT = {l: "widgets", t: "widgetsT", m: "widgetsM", s: "widgetsS"};
@@ -25,8 +25,28 @@ function ouvrirMeteo(v, de) {
 }
 $("#bretour").onclick = () => { $("#detail").classList.remove("ouvert"); document.body.classList.remove("meteo"); };
 
+/* ---- caméra : R.camera = {hote, jeton}, jamais en ligne ; vidéo servie par le relais du Mac, sur le Wi-Fi de la maison seulement ---- */
+const VIDE = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==", CAM_SEC = 60;
+let camSrc = b => "https://" + R.camera.hote + ":8443/flux?b=" + b, camStop = null;
+async function camBillet() { const c = new AbortController(), t = setTimeout(() => c.abort(), 5000); try { const r = await fetch("https://" + R.camera.hote + ":8443/billet", {method: "POST", headers: {Authorization: "Bearer " + R.camera.jeton}, signal: c.signal}); if (!r.ok) throw new Error(r.status); return r.text(); } finally { clearTimeout(t); } }
+document.addEventListener("visibilitychange", () => { if (document.hidden && camStop) camStop(); });
+
 /* ---- widgets ---- */
 const B = {
+  camera(w, c) {
+    const im = el("img"), m = el("button", "cmsg"), gr = el("button", "cgr", "⛶"), st = el("button", "cst", "✕"), bo = el("div", "cam"); let fin = 0, tour = 0;
+    im.alt = "Caméra d'entrée en direct"; gr.setAttribute("aria-label", "Plein écran"); st.setAttribute("aria-label", "Arrêter la caméra"); bo.append(im, m, gr, st); c.append(bo);
+    const dire = (t, direct) => { m.textContent = t; bo.classList.toggle("direct", !!direct); };
+    const stop = t => { tour++; clearTimeout(fin); im.onload = im.onerror = null; im.src = VIDE; if (camStop === stop) camStop = null; const d = $("#pa"); if (d.contains(bo)) d.close(); dire(typeof t === "string" ? t : "📷 Touche pour voir l'entrée"); };
+    m.onclick = async () => {
+      if (edit) return; if (!R.camera) return dire("📷 Caméra pas encore reliée"); if (camStop) camStop();
+      const n = ++tour; camStop = stop; dire("Connexion…"); let b; try { b = await camBillet(); } catch (e) { if (n === tour) stop(e.message === "401" ? "Accès refusé par le relais" : "Mac éteint ou injoignable · touche pour réessayer"); return; }
+      if (n !== tour) return; im.onload = () => { if (n === tour) dire("", true); }; im.onerror = () => { if (n === tour) stop("Caméra indisponible · touche pour réessayer"); }; im.src = camSrc(b);
+      fin = setTimeout(() => { if (n === tour) stop("Arrêt automatique · touche pour relancer"); }, CAM_SEC * 1000);
+    };
+    st.onclick = () => stop(); gr.onclick = () => { const d = $("#pa"); if (d.contains(bo)) return d.close(); d.replaceChildren(bo); d.classList.add("plein"); d.showModal(); d.addEventListener("close", () => { d.classList.remove("plein"); c.append(bo); }, {once: true}); };
+    dire(R.camera ? "📷 Touche pour voir l'entrée" : "📷 Caméra pas encore reliée"); return () => {};
+  },
   horloge(w, c) {
     const h = el("div", "hh"), d = el("div", "hd"); h.style.fontSize = Math.min(w.h * ch * .5, w.w * cw * .26) + "px"; c.append(h, d);
     const o = R.horloge || {}; h.style.fontWeight = o.gras ? 500 : 200;
@@ -71,11 +91,11 @@ const B = {
 };
 function monter(w) {
   const e = el("div", "w"), c = el("div", "wi"); e.dataset.id = w.id; e.dataset.t = w.t; place(e, w);
-  const x = el("button", "x", "✕"); x.onclick = () => { R[SL()] = LW().filter(z => z !== w); maj.delete(w.id); e.remove(); sauver(); vides(); };
+  const x = el("button", "x", "✕"); x.onclick = () => { if (camStop && w.t === "camera") camStop(); R[SL()] = LW().filter(z => z !== w); maj.delete(w.id); e.remove(); sauver(); vides(); };
   e.append(c, x, el("i", "rz", "◢")); maj.set(w.id, B[w.t](w, c)); maj.get(w.id)();
   const vieux = gril.querySelector('.w[data-id="' + w.id + '"]'); if (vieux) vieux.remove(); pgs[w.p || 0].append(e); vides();
 }
-const monterTout = () => { regler(); mesure(); batirPages(); maj.clear(); LW().forEach(monter); vides(); allerPage(page); };
+const monterTout = () => { if (camStop) camStop(); regler(); mesure(); batirPages(); maj.clear(); LW().forEach(monter); vides(); allerPage(page); };
 const tick = () => { maj.forEach(f => f()); accent();
   const D = donnee_(R.villes[0]); document.body.classList.toggle("nuit", !!(D && D.d.cur.n));
   const k = Math.floor(Date.now() / 6e5) % 7; $("#accueil").style.transform = "translate(" + (k % 3 * 2 - 2) + "px," + (k % 4 - 1) + "px)"; }; // décalage de ±2 px toutes les 10 min : évite le marquage de l'écran
@@ -141,7 +161,7 @@ function ajouter() {
       const W = Math.min(DEF[t][0], COLS), H = Math.min(DEF[t][1], ROWS), p = trou(W, H, page);
       if (!p) { msg.textContent = "Pas de place sur cette page : retire ou réduis un widget, ou change de page."; return; }
       const w = Object.assign({id: Math.max(0, ...LW().map(z => z.id)) + 1, t, p: page, w: W, h: H}, p); if (v) w.v = v; LW().push(w); sauver(); monter(w); d.close(); }; l.append(b); };
-    mk("🕘 Horloge", "horloge"); mk("📅 Mois TimeTree", "mois"); mk("🚪 Portail", "portail"); R.villes.forEach(v => mk("🌤 Météo · " + v.nom, "meteo", v.nom)); d.append(l, msg);
+    mk("🕘 Horloge", "horloge"); mk("📅 Mois TimeTree", "mois"); mk("🚪 Portail", "portail"); mk("📷 Caméra d'entrée", "camera"); R.villes.forEach(v => mk("🌤 Météo · " + v.nom, "meteo", v.nom)); d.append(l, msg);
   });
 }
 $("#bplus").onclick = ajouter;
@@ -190,7 +210,9 @@ reglages = function () {
 };
 
 /* ---- démarrage ---- */
-barre(); monterTout(); allerPage(0); accent(); setInterval(tick, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) { rafraichir(); tick(); } });
+barre(); regler();
+if (R.camera && !R.camVu) { R.camVu = 1; const [w, h] = [Math.min(DEF.camera[0], COLS), Math.min(DEF.camera[1], ROWS)], p = trou(w, h, 1); if (p && !LW().some(z => z.t === "camera")) LW().push(Object.assign({id: Math.max(0, ...LW().map(z => z.id)) + 1, t: "camera", p: 1, w, h}, p)); sauver(); } // posée une fois en page 2
+monterTout(); allerPage(0); accent(); setInterval(tick, 15000); document.addEventListener("visibilitychange", () => { if (!document.hidden) { rafraichir(); tick(); } });
 window.__ok = 1; document.documentElement.dataset.ok = 1;
 
 /* « Tourne l'iPad » : d'après l'orientation réelle de l'appareil, jamais d'après la largeur de la fenêtre (écran partagé) */
