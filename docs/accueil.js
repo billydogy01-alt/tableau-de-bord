@@ -90,6 +90,7 @@ const B = {
   }
 };
 function monter(w) {
+  if (!B[w.t]) return; // widget d'une version plus récente (après un retour arrière) : ignoré, gardé en mémoire
   const e = el("div", "w"), c = el("div", "wi"); e.dataset.id = w.id; e.dataset.t = w.t; place(e, w);
   const x = el("button", "x", "✕"); x.onclick = () => { if (camStop && w.t === "camera") camStop(); R[SL()] = LW().filter(z => z !== w); maj.delete(w.id); e.remove(); sauver(); vides(); };
   e.append(c, x, el("i", "rz", "◢")); maj.set(w.id, B[w.t](w, c)); maj.get(w.id)();
