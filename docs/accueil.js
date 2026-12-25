@@ -1,5 +1,5 @@
 /* Accueil « Maison » : widgets posés sur le ciel vivant. Disposition mémorisée dans R.widgets (appui long = édition). */
-let COLS = 8, ROWS = 5, MODE = "l"; const MIN = {horloge: [2, 1], meteo: [2, 2], mois: [3, 2], portail: [1, 1], camera: [2, 2]}, DEF = {horloge: [3, 2], meteo: [3, 2], mois: [5, 3], portail: [2, 1], camera: [5, 4]};
+let COLS = 8, ROWS = 5, MODE = "l"; const MIN = {horloge: [2, 1], meteo: [2, 2], mois: [3, 2], portail: [1, 1], cle2: [1, 1], camera: [2, 2]}, DEF = {horloge: [3, 2], meteo: [3, 2], mois: [5, 3], portail: [2, 1], cle2: [2, 1], camera: [5, 4]};
 const defautL = () => [{id: 1, t: "horloge", x: 0, y: 0, w: 3, h: 2}, {id: 2, t: "meteo", x: 0, y: 2, w: 3, h: 2}, {id: 3, t: "portail", x: 0, y: 4, w: 3, h: 1}, {id: 4, t: "mois", x: 3, y: 0, w: 5, h: 5}];
 /* écran partagé : une disposition par largeur (s ≈ 1/3, m ≈ 1/2, t ≈ 2/3, l = plein écran) */
 const GRILLE = {l: [8, 5], t: [6, 5], m: [4, 5], s: [2, 5]}, SLOT = {l: "widgets", t: "widgetsT", m: "widgetsM", s: "widgetsS"};
@@ -54,6 +54,9 @@ const B = {
   },
   portail(w, c) {
     const a = el("a", "pt"); a.href = R.portail.lien; a.append(el("span", null, "🚪"), el("b", null, "Portail")); c.append(a); return () => {};
+  },
+  cle2(w, c) { // le raccourci demande confirmation avant d'ouvrir ; son nom sur l'iPad doit être exactement celui-ci
+    const a = el("a", "pt"); a.href = "shortcuts://run-shortcut?name=" + encodeURIComponent("Portail cl\u00e9 2"); a.onclick = e => { if (edit || Date.now() - longue < 500) e.preventDefault(); }; a.append(el("span", null, "🔑"), el("b", null, "Clé 2")); c.append(a); return () => {};
   },
   meteo(w, c) {
     const nm = el("div", "mv"), t = el("div", "mtp"), cd = el("div", "mcd"), sl = el("input"), lb = el("small"), dn = el("small", "mdn"); let k = 0, rien = 0;
@@ -162,7 +165,7 @@ function ajouter() {
       const W = Math.min(DEF[t][0], COLS), H = Math.min(DEF[t][1], ROWS), p = trou(W, H, page);
       if (!p) { msg.textContent = "Pas de place sur cette page : retire ou réduis un widget, ou change de page."; return; }
       const w = Object.assign({id: Math.max(0, ...LW().map(z => z.id)) + 1, t, p: page, w: W, h: H}, p); if (v) w.v = v; LW().push(w); sauver(); monter(w); d.close(); }; l.append(b); };
-    mk("🕘 Horloge", "horloge"); mk("📅 Mois TimeTree", "mois"); mk("🚪 Portail", "portail"); mk("📷 Caméra d'entrée", "camera"); R.villes.forEach(v => mk("🌤 Météo · " + v.nom, "meteo", v.nom)); d.append(l, msg);
+    mk("🕘 Horloge", "horloge"); mk("📅 Mois TimeTree", "mois"); mk("🚪 Portail", "portail"); mk("🔑 Clé 2 du portail", "cle2"); mk("📷 Caméra d'entrée", "camera"); R.villes.forEach(v => mk("🌤 Météo · " + v.nom, "meteo", v.nom)); d.append(l, msg);
   });
 }
 $("#bplus").onclick = ajouter;
